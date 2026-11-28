@@ -178,6 +178,12 @@ cp "$CA/foreign-client.key" "$WORK/foreign/miarecweb/db-client.key"
 chmod 600 "$WORK/foreign/miarecweb/db-client.key"
 expect fail "a client certificate that a foreign CA issued" -- "$WORK/foreign"
 
+# The CA directory of this machine must not make up for a wrong CA file.
+mkdir -p "$WORK/machine-cas"
+cp "$CA/foreign.crt" "$WORK/machine-cas/$("$OPENSSL" x509 -in "$CA/foreign.crt" -noout -subject_hash).0"
+SSL_CERT_DIR="$WORK/machine-cas" \
+    expect fail "a foreign CA that only this machine trusts" -- "$WORK/foreign"
+
 layout "$WORK/mismatch" chain root
 cp "$CA/pgb-server.key" "$WORK/mismatch/postgresql/server.key"
 chmod 600 "$WORK/mismatch/postgresql/server.key"

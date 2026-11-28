@@ -354,9 +354,14 @@ check_trust() {
     ' "$crt"
     local untrusted=()
     [ -s "$chain" ] && untrusted=(-untrusted "$chain")
+    # With -CAfile alone, openssl verify also trusts the CA directory of this
+    # machine (OPENSSLDIR/certs or SSL_CERT_DIR), which the hosts do not use.
+    # An empty -CApath takes its place. OpenSSL 1.0.2 has no -no-CApath.
+    local no_ca_dir="$work/no-ca"
+    mkdir -p "$no_ca_dir"
     # OpenSSL 1.0.2 (RHEL 7) reports a wrong certificate purpose on an "error"
     # line but still exits with 0, so check the output as well.
-    if out="$("$OPENSSL" verify -purpose "$purpose" -CAfile "$ca" ${untrusted[@]+"${untrusted[@]}"} "$leaf" 2>&1)" \
+    if out="$("$OPENSSL" verify -purpose "$purpose" -CAfile "$ca" -CApath "$no_ca_dir" ${untrusted[@]+"${untrusted[@]}"} "$leaf" 2>&1)" \
         && ! echo "$out" | grep -Eq '^error [0-9]+ at '; then
         ok "$crt is trusted by $ca ($purpose)"
     else
