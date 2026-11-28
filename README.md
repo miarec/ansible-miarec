@@ -58,6 +58,8 @@ postgresql_ssl_require_clientcert: true   # clientcert=verify-ca on the hostssl 
 pgbouncer_client_tls_sslmode: verify-ca   # instead of require
 ```
 
+These two variables work in `vars/custom.yml` and in the inventory.
+
 TLS private keys are installed readable by root and `miarec_bin_group` only, so
 the services that present client certificates (Celery, the recorder, and the
 screen controller) must run as dedicated users. See [Service users](#service-users).

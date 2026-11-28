@@ -4,7 +4,8 @@
 # values.
 #
 # The vars files of the playbooks (vars/db.yml, vars/tls.yml) take precedence
-# over the inventory, so set the TLS variables as facts.
+# over the inventory, so set the TLS variables as facts. The client certificate
+# variables are the exception: vars/db.yml reads them from the inventory.
 - name: Set TLS variables
   hosts: all
 
@@ -23,14 +24,9 @@
         pgbouncer_client_tls: true
         redis_tls: true
 
-    # DB_CLIENTCERT: a password alone does not log in to the database tier, the
-    # client also presents a certificate that the CA signed. PostgreSQL accepts
-    # clientcert on hostssl rules only, so the option needs postgresql_ssl.
-    - name: Require client certificates on the database tier
-      set_fact:
-        postgresql_ssl_require_clientcert: "{{ postgresql_ssl | bool }}"
-        pgbouncer_client_tls_sslmode: verify-ca
-      when: lookup('env', 'DB_CLIENTCERT') | bool
+    # DB_CLIENTCERT makes the database tier require a client certificate. The
+    # scenario inventory (molecule.yml) sets those variables, to prove that
+    # vars/db.yml honors an inventory value.
 
     # Redis added TLS in 6.0. EL 7 packages Redis 3, so build Redis from
     # source there. On EL 8, the Redis role enables the redis:6 AppStream

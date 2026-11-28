@@ -47,6 +47,13 @@ provisioner:
         miarecweb_celery_group: miarec
         miarec_livemon_bin_user: miarec
         miarec_livemon_bin_group: miarec
+        # DB_CLIENTCERT: a password alone does not log in to the database tier,
+        # the client also presents a certificate that the CA signed. PostgreSQL
+        # accepts clientcert on hostssl rules only, so the option needs
+        # postgresql_ssl. Set here, not as facts, because operators set these
+        # variables in the inventory too.
+        postgresql_ssl_require_clientcert: "{{ lookup('env', 'DB_CLIENTCERT') | bool and postgresql_ssl | default(false) | bool }}"
+        pgbouncer_client_tls_sslmode: "{{ lookup('env', 'DB_CLIENTCERT') | bool | ternary('verify-ca', 'require') }}"
   env:
     ANSIBLE_VERBOSITY: ${MOLECULE_ANSIBLE_VERBOSITY:-0}
     MOLECULE_DISTRO: ${MOLECULE_DISTRO:-ubuntu2404}

@@ -84,7 +84,11 @@ postgresql_users: "{{ postgresql_users_default + postgresql_extra_users }}"
 postgresql_ssl_cert_file: /etc/postgresql/tls/server.crt
 postgresql_ssl_key_file: /etc/postgresql/tls/server.key
 postgresql_ssl_ca_file: /etc/postgresql/tls/ca.crt
-postgresql_ssl_require_clientcert: false
+# A vars file takes precedence over the inventory, where a default here would
+# silently replace an operator's stricter setting. So the default applies only
+# when the inventory does not set the variable. hostvars holds the inventory
+# value, without the variables of this file.
+postgresql_ssl_require_clientcert: "{{ hostvars[inventory_hostname]['postgresql_ssl_require_clientcert'] | default(false) }}"
 
 
 # --------------------------------------
@@ -130,7 +134,9 @@ pgbouncer_stats_users:
 # Client TLS settings
 # require, verify-ca, or verify-full. prepare-hosts.yml rejects disable, allow, and
 # prefer, because the hostssl rules above accept encrypted connections only.
-pgbouncer_client_tls_sslmode: require
+# The default applies only when the inventory does not set the variable, like
+# postgresql_ssl_require_clientcert above.
+pgbouncer_client_tls_sslmode: "{{ hostvars[inventory_hostname]['pgbouncer_client_tls_sslmode'] | default('require') }}"
 pgbouncer_client_tls_cert_file: /etc/pgbouncer/tls/server.crt
 pgbouncer_client_tls_key_file: /etc/pgbouncer/tls/server.key
 pgbouncer_client_tls_ca_file: /etc/pgbouncer/tls/ca.crt
