@@ -323,7 +323,8 @@ def db_client_connections(client):
     rows = db_rows(
         client,
         "SELECT host(a.client_addr) AS addr, s.ssl FROM pg_stat_activity a JOIN pg_stat_ssl s USING (pid) "
-        "WHERE a.usename = %s AND a.datname = %s AND a.client_addr IS NOT NULL",
+        # Without the session of this query, which is not an application connection
+        "WHERE a.usename = %s AND a.datname = %s AND a.client_addr IS NOT NULL AND a.pid <> pg_backend_pid()",
         [DB_USER, DB_NAME],
     )
     return [(row["addr"], row["ssl"]) for row in rows]
