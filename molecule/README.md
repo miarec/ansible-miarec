@@ -55,7 +55,7 @@ Tests that need another host, such as the check that the REST API rejects other 
 
 End-to-end TLS provisioning that runs `prepare-hosts.yml` and `setup-miarec.yml` with TLS toggles enabled. The prepare step generates a self-signed certificate set with the repository `Makefile` (`make tls-certs-all`) into the scenario's ephemeral directory, and the playbooks upload it the same way as in production. The scenario never reads or writes `./certs`.
 
-On RHEL 7 and 8, the scenario builds Redis from source, because the distribution packages predate Redis 6.0, the first version with TLS support.
+On RHEL 7, the scenario builds Redis from source, because the distribution package predates Redis 6.0, the first version with TLS support. On RHEL 8 and Rocky Linux 8, the Redis role enables the `redis:6` AppStream module stream, so the package install provides Redis 6.2.
 
 The services run as dedicated users, because the TLS private keys are readable by the `miarec` group only.
 

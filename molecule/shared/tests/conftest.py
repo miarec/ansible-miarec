@@ -208,7 +208,7 @@ def postgresql_service(host):
 
 def redis_service(host):
     if host.run("systemctl cat %s", f"redis_{REDIS_PORT}").rc == 0:
-        # Redis built from source (TLS scenarios on EL 7 and 8)
+        # Redis built from source (TLS scenarios on EL 7)
         return f"redis_{REDIS_PORT}"
     return "redis-server" if host.system_info.distribution == "ubuntu" else "redis"
 

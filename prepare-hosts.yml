@@ -174,7 +174,8 @@
       when: redis_tls | default(False) | bool
 
     # Redis added TLS in 6.0. The distribution packages are older on
-    # RHEL 7 (3.2), RHEL 8 (5.0), and Ubuntu releases before 22.04 (5.0).
+    # RHEL 7 (3.2) and Ubuntu releases before 22.04 (5.0). On RHEL 8, the
+    # Redis role enables the redis:6 AppStream stream, which has Redis 6.2.
     - name: Check that packaged Redis supports TLS
       fail:
         msg: >-
@@ -184,7 +185,7 @@
       when:
         - redis_tls | default(False) | bool
         - not (redis_install_from_source | default(False) | bool)
-        - (ansible_facts['os_family'] == 'RedHat' and ansible_facts['distribution_major_version'] | int < 9)
+        - (ansible_facts['os_family'] == 'RedHat' and ansible_facts['distribution_major_version'] | int < 8)
           or (ansible_facts['distribution'] == 'Ubuntu' and ansible_facts['distribution_version'] is version('22.04', '<'))
 
     - name: Define ip_address of client hosts

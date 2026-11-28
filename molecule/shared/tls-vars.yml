@@ -32,11 +32,12 @@
         pgbouncer_client_tls_sslmode: verify-ca
       when: lookup('env', 'DB_CLIENTCERT') | bool
 
-    # Redis added TLS in 6.0. EL 8 packages Redis 5 and EL 7 packages Redis 3,
-    # so build Redis from source there.
-    - name: Build Redis from source | RHEL 7 and 8
+    # Redis added TLS in 6.0. EL 7 packages Redis 3, so build Redis from
+    # source there. On EL 8, the Redis role enables the redis:6 AppStream
+    # stream, so the package install has TLS support.
+    - name: Build Redis from source | RHEL 7
       set_fact:
         redis_install_from_source: true
       when:
         - ansible_facts['os_family'] == "RedHat"
-        - ansible_facts['distribution_major_version'] | int < 9
+        - ansible_facts['distribution_major_version'] | int < 8
