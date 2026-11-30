@@ -1,0 +1,39 @@
+---
+# TLS scenarios: encrypt the connections to PostgreSQL, PGBouncer, and Redis.
+# Import after install-vars.yml, because this playbook overrides some of its
+# values.
+#
+# The vars files of the playbooks (vars/db.yml, vars/tls.yml) take precedence
+# over the inventory, so set the TLS variables as facts. The client certificate
+# variables are the exception: vars/db.yml reads them from the inventory.
+- name: Set TLS variables
+  hosts: all
+
+  tasks:
+    - name: Set TLS variables
+      vars:
+        # The clients reach PostgreSQL over TLS: through PGBouncer, or directly
+        # when PGBouncer is not installed. PGBouncer runs on the PostgreSQL
+        # host, so TLS between them is optional: POSTGRESQL_SSL turns it on.
+        # vars/db.yml derives pgbouncer_server_tls from postgresql_ssl.
+        _postgresql_ssl: "{{ (lookup('env', 'POSTGRESQL_SSL') | bool) or not (install_pgbouncer | bool) }}"
+      set_fact:
+        # prepare.yml generates the certificate set into this directory.
+        tls_certs_dir: "{{ lookup('env', 'MOLECULE_TLS_CERTS_DIR') }}"
+        postgresql_ssl: "{{ _postgresql_ssl }}"
+        pgbouncer_client_tls: true
+        redis_tls: true
+
+    # DB_CLIENTCERT makes the database tier require a client certificate. The
+    # scenario inventory (molecule.yml) sets those variables, to prove that
+    # vars/db.yml honors an inventory value.
+
+    # Redis added TLS in 6.0. EL 7 packages Redis 3, so build Redis from
+    # source there. On EL 8, the Redis role enables the redis:6 AppStream
+    # stream, so the package install has TLS support.
+    - name: Build Redis from source | RHEL 7
+      set_fact:
+        redis_install_from_source: true
+      when:
+        - ansible_facts['os_family'] == "RedHat"
+        - ansible_facts['distribution_major_version'] | int < 8
