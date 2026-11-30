@@ -1,4 +1,7 @@
 ---
+- name: Lift the PAM process limit
+  import_playbook: ../shared/pam-limits.yml
+
 # Install version-specific Python on RedHat-based systems
 # The python role only installs generic 'python3', but Rocky/RHEL 9 ships
 # with Python 3.9 while we need Python 3.12 for testing.
