@@ -34,8 +34,11 @@ postgresql_pg_hba_default:
 # demands a client certificate that the CA signed; PostgreSQL accepts this option on
 # hostssl rules only, so it needs postgresql_ssl. prepare-hosts.yml reuses these two
 # values for the rules of the remote client hosts.
+# PostgreSQL 12 added clientcert=verify-ca. Earlier versions know clientcert=1
+# only and read every other value as "no certificate required".
 postgresql_hba_type: "{{ postgresql_ssl | default(false) | bool | ternary('hostssl', 'host') }}"
-postgresql_hba_method: "md5{{ postgresql_ssl_require_clientcert | bool | ternary(' clientcert=verify-ca', '') }}"
+postgresql_hba_clientcert: "{{ (postgresql_version | string is version('12', '<')) | ternary('clientcert=1', 'clientcert=verify-ca') }}"
+postgresql_hba_method: "md5{{ postgresql_ssl_require_clientcert | bool | ternary(' ' ~ postgresql_hba_clientcert, '') }}"
 
 # Every user in postgresql_users connects from the local host with a password.
 postgresql_hba_users: "{{ postgresql_users | map(attribute='name') | join(',') }}"

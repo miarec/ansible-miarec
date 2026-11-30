@@ -54,7 +54,7 @@ one, and a client with the right password logs in without a certificate. To
 require the certificate as well, set these variables too:
 
 ```yaml
-postgresql_ssl_require_clientcert: true   # clientcert=verify-ca on the hostssl rules
+postgresql_ssl_require_clientcert: true   # clientcert=verify-ca on the hostssl rules (clientcert=1 before PostgreSQL 12)
 pgbouncer_client_tls_sslmode: verify-ca   # instead of require
 ```
 
