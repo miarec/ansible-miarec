@@ -18,8 +18,12 @@ SHELL := /bin/bash
 #   TLS_SAN       subjectAltName of server certificates
 #                 (default: DNS:localhost,IP:127.0.0.1)
 #   TLS_SAN_<SERVICE>  per-service override, for example TLS_SAN_REDIS
+#   BUNDLES       services that tls-certs-validate checks, for example
+#                 `make tls-certs-validate BUNDLES="postgresql redis miarec miarecweb"`
+#                 (default: all of postgresql pgbouncer redis miarec miarecweb)
 # ---------------------------------------------------------------------------
 CERTS_DIR ?= certs
+BUNDLES ?=
 TLS_CERTS := scripts/tls-certs.sh
 
 # ---------------------------------------------------------------------------
@@ -60,31 +64,31 @@ help: ## Show available targets
 	@grep -E '^[a-zA-Z0-9_\-]+:.*?## .*$$' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-34s\033[0m %s\n", $$1, $$2}'
 
 tls-certs-all: ## Generate the missing TLS files for all services
-	@$(TLS_CERTS) generate $(CERTS_DIR) all
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" all
 
 tls-certs-postgresql: ## Generate the missing TLS files for PostgreSQL
-	@$(TLS_CERTS) generate $(CERTS_DIR) postgresql
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" postgresql
 
 tls-certs-pgbouncer: ## Generate the missing TLS files for PGBouncer
-	@$(TLS_CERTS) generate $(CERTS_DIR) pgbouncer
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" pgbouncer
 
 tls-certs-redis: ## Generate the missing TLS files for Redis
-	@$(TLS_CERTS) generate $(CERTS_DIR) redis
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" redis
 
 tls-certs-miarec: ## Generate the missing TLS files for the MiaRec recorder
-	@$(TLS_CERTS) generate $(CERTS_DIR) miarec
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" miarec
 
 tls-certs-miarecweb: ## Generate the missing TLS files for MiaRec Web
-	@$(TLS_CERTS) generate $(CERTS_DIR) miarecweb
+	@$(TLS_CERTS) generate "$(CERTS_DIR)" miarecweb
 
 tls-certs-validate: ## Validate the TLS certificate set (generated or customer-provided)
-	@$(TLS_CERTS) validate $(CERTS_DIR)
+	@$(TLS_CERTS) validate "$(CERTS_DIR)" $(BUNDLES)
 
 tls-certs-test: ## Run the regression tests of scripts/tls-certs.sh (needs only openssl)
 	@scripts/tls-certs-test.sh
 
 tls-certs-clean: ## Remove the TLS certificate set
-	@rm -rf $(CERTS_DIR)
+	@rm -rf "$(CERTS_DIR)"
 	@echo "Removed $(CERTS_DIR)/"
 
 # Settings of each configuration. MOLECULE_INSTANCE_SUFFIX goes into the

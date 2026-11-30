@@ -198,6 +198,28 @@ layout "$WORK/absent" chain root
 rm "$WORK/absent/redis/server.crt"
 expect fail "a missing certificate file" -- "$WORK/absent"
 
+layout "$WORK/unused" chain root
+rm -r "$WORK/unused/pgbouncer"
+expect fail "a set without the files of a service" -- "$WORK/unused"
+expect ok "the same set, when the service is not selected" -- "$WORK/unused" postgresql redis miarec miarecweb
+
+echo "-- generate errors"
+
+# A subjectAltName without the DNS: or IP: prefix. The script must say why it
+# stops, and the next run with a valid value must issue the certificate.
+rc=0
+out="$(TLS_SAN=10.0.0.5 "$TLS_CERTS" generate "$WORK/bad-san" redis 2>&1)" || rc=$?
+if [ $rc -ne 0 ] && echo "$out" | grep -q 'subjectAltName: 10.0.0.5' && [ ! -e "$WORK/bad-san/redis/server.crt" ]; then
+    echo "PASS  generate explains an invalid subjectAltName"
+    PASSED=$((PASSED + 1))
+else
+    echo "FAIL  generate explains an invalid subjectAltName (exit status $rc)"
+    echo "$out" | sed 's/^/      /'
+    FAILED=$((FAILED + 1))
+fi
+"$TLS_CERTS" generate "$WORK/bad-san" redis > /dev/null
+expect ok "generate after an invalid subjectAltName issues the certificate" -- "$WORK/bad-san" redis
+
 echo "-- temporary files"
 
 # no_temp_left <description> -- <tls-certs.sh arguments>

@@ -156,7 +156,7 @@ ensure_root_ca() {
     elif [ -f "$CA_CERT" ]; then
         info "Root CA: using $CA_CERT (no private key, new certificates cannot be issued)"
     elif [ -f "$CA_KEY" ]; then
-        die "$CA_KEY exists but $CA_CERT is missing. Restore the certificate, or remove the key to generate a new root CA."
+        die "$CA_KEY exists but $CA_CERT is missing. Restore the certificate, or remove the whole generated set to start again with a new root CA."
     else
         info "Root CA: generating $CA_CERT"
         mkdir -p "$dir/root"
@@ -218,7 +218,7 @@ ensure_cert() {
         info "  keep     $crt"
         return
     fi
-    [ "$CA_CAN_SIGN" = 1 ] || die "cannot issue $crt: $CA_KEY does not exist. Provide the certificate yourself, or remove $CA_CERT to generate a new self-signed root CA."
+    [ "$CA_CAN_SIGN" = 1 ] || die "cannot issue $crt: $CA_KEY does not exist. Provide the certificate yourself, or remove the whole generated set to start again with a new self-signed root CA. Certificates of a new root CA do not work with the files of the old one."
 
     info "  create   $crt"
     local work ext csr
@@ -239,9 +239,20 @@ ensure_cert() {
         fi
     } > "$ext"
     "$OPENSSL" req -new -key "$key" -subj "/CN=$cn" -out "$csr"
-    "$OPENSSL" x509 -req -in "$csr" -CA "$CA_CERT" -CAkey "$CA_KEY" \
+    # openssl reports every signature on stderr, also a good one. Show its
+    # output only when it fails, for example on a subjectAltName without the
+    # DNS: or IP: prefix.
+    local err
+    if ! err="$("$OPENSSL" x509 -req -in "$csr" -CA "$CA_CERT" -CAkey "$CA_KEY" \
         -CAserial "$CA_SERIAL" -CAcreateserial \
-        -days "$TLS_DAYS" -sha256 -extfile "$ext" -out "$crt" 2>/dev/null
+        -days "$TLS_DAYS" -sha256 -extfile "$ext" -out "$crt" 2>&1)"; then
+        rm -f "$crt"
+        echo "$err" >&2
+        if [ "$kind" = server ]; then
+            die "cannot issue $crt (subjectAltName: $san)"
+        fi
+        die "cannot issue $crt"
+    fi
     chmod 644 "$crt"
 }
 

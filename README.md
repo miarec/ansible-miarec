@@ -130,6 +130,14 @@ every certificate is trusted by the CA file of the service that verifies it (for
 example, that PostgreSQL's `ca.crt` trusts the MiaRec Web client certificate).
 It exits with a non-zero status when it finds a problem.
 
+By default, the command checks the files of all five services. If your
+deployment does not use a service, for example PGBouncer, and you provide no
+files for it, list the services to check:
+
+```bash
+make tls-certs-validate BUNDLES="postgresql redis miarec miarecweb"
+```
+
 ### Hostname verification
 
 The generated server certificates carry `DNS:localhost, IP:127.0.0.1` as subject
