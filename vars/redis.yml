@@ -9,8 +9,8 @@ redis_port: 6379
 # this many idle seconds, then one every third of it, and closes the connection after 3
 # unanswered probes: 60 s idle, 20 s apart, about 120 s to detect a dead client. Keep it
 # well below the idle timeout of any load balancer, NAT gateway or firewall between the
-# clients and Redis (350 s on AWS NLB and NAT Gateway). The role's default of 1 closes
-# healthy connections after a network pause of about 4 seconds.
+# clients and Redis (350 s on AWS NLB and NAT Gateway, 4 minutes on Azure Load Balancer).
+# The role's default of 300, which is also the Redis default, is too close to those timeouts.
 redis_tcp_keepalive: 60
 
 # Set this to true to validate redis tarball checksum against vars/main.yml
